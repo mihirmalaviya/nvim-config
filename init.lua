@@ -1,0 +1,558 @@
+-- vim.cmd([[set mouse=]])
+vim.cmd([[set noswapfile]])
+vim.cmd([[hi @lsp.type.number gui=bold]])
+vim.opt.winborder = "rounded"
+vim.opt.tabstop = 2
+vim.opt.shiftwidth = 2
+vim.opt.expandtab = true
+vim.opt.showtabline = 2
+vim.opt.signcolumn = "yes"
+vim.opt.wrap = false
+vim.opt.cursorcolumn = false
+vim.opt.ignorecase = true
+vim.opt.smartcase = true
+vim.opt.smartindent = true
+vim.opt.termguicolors = true
+vim.opt.undofile = true
+
+vim.filetype.add({
+	extension = {
+		h = "c",
+	},
+})
+
+-- vim.opt.number = true
+
+local function source_local_session()
+	if vim.g.local_session_loaded or vim.fn.argc() ~= 0 then
+		return
+	end
+
+	local cwd = vim.uv.cwd()
+	if not cwd then
+		return
+	end
+
+	local session = vim.fs.joinpath(cwd, "Session.vim")
+	if vim.fn.filereadable(session) == 1 then
+		vim.g.local_session_loaded = true
+		vim.cmd.source(vim.fn.fnameescape(session))
+	end
+end
+
+vim.api.nvim_create_autocmd("VimEnter", {
+	group = vim.api.nvim_create_augroup("local_session_auto_source", { clear = true }),
+	once = true,
+	callback = source_local_session,
+})
+
+vim.pack.add({
+	-- { src = "https://github.com/sainnhe/everforest" },
+	{ src = "https://github.com/chentoast/marks.nvim" },
+	{ src = "https://github.com/stevearc/oil.nvim" },
+	-- { src = "https://github.com/nvim-tree/nvim-web-devicons" },
+	{ src = "https://github.com/nvim-treesitter/nvim-treesitter",            version = "main" },
+	{ src = "https://github.com/aznhe21/actions-preview.nvim" },
+	{ src = "https://github.com/nvim-treesitter/nvim-treesitter-textobjects" },
+	{ src = "https://github.com/nvim-telescope/telescope.nvim",              version = "0.1.8" },
+	{ src = "https://github.com/nvim-telescope/telescope-ui-select.nvim" },
+	{ src = "https://github.com/echasnovski/mini.nvim" },
+	{ src = "https://github.com/nvim-lua/plenary.nvim" },
+	{ src = "https://github.com/3rd/image.nvim" },
+	{ src = "https://github.com/HakonHarnes/img-clip.nvim" },
+	{ src = "https://github.com/vyfor/cord.nvim" },
+	{ src = "https://github.com/glacambre/firenvim" },
+	-- { src = "https://github.com/chomosuke/typst-preview.nvim" },
+	-- { src = "https://github.com/hat0uma/csvview.nvim" },
+	{ src = "https://github.com/neovim/nvim-lspconfig" },
+	{ src = "https://github.com/mason-org/mason.nvim" },
+	{ src = "https://github.com/L3MON4D3/LuaSnip" },
+	{ src = "https://github.com/LinArcX/telescope-env.nvim" },
+	-- { src = "https://github.com/mfussenegger/nvim-dap" },
+	-- { src = "https://github.com/rcarriga/nvim-dap-ui" },
+	-- { src = "https://github.com/theHamsta/nvim-dap-virtual-text" },
+	-- { src = "https://github.com/julianolf/nvim-dap-lldb" },
+	-- { src = "https://github.com/nvim-neotest/nvim-nio" }
+})
+
+
+-- require("typst-preview").setup {
+-- 	extra_args = {},
+-- 	get_root = function(path)
+-- 		local stormy_seas_root = vim.fs.normalize("/Users/sylvanfranklin/Documents/projects/StormySeas")
+-- 		local normalized_path = vim.fs.normalize(path)
+-- 		if vim.startswith(normalized_path, stormy_seas_root .. "/") then
+-- 			return stormy_seas_root
+-- 		end
+--
+-- 		local root = os.getenv("TYPST_ROOT")
+-- 		if root then
+-- 			return root
+-- 		end
+-- 		return vim.fn.fnamemodify(path, ":p:h")
+-- 	end,
+-- }
+
+-- require("csvview").setup({
+-- 	parser = {
+-- 		comments = { "#", "//" },
+-- 	},
+-- 	keymaps = {
+-- 		textobject_field_inner = { "if", mode = { "o", "x" } },
+-- 		textobject_field_outer = { "af", mode = { "o", "x" } },
+-- 		jump_next_field_end = { "<Tab>", mode = { "n", "v" } },
+-- 		jump_prev_field_end = { "<S-Tab>", mode = { "n", "v" } },
+-- 		jump_next_row = { "<Enter>", mode = { "n", "v" } },
+-- 		jump_prev_row = { "<S-Enter>", mode = { "n", "v" } },
+-- 	},
+-- })
+
+vim.api.nvim_create_autocmd("FileType", {
+	pattern = { "csv", "tsv" },
+	group = vim.api.nvim_create_augroup("csvview_auto_enable", { clear = true }),
+	callback = function(args)
+		vim.schedule(function()
+			if vim.api.nvim_buf_is_valid(args.buf) then
+				vim.cmd.CsvViewEnable()
+			end
+		end)
+	end,
+})
+
+-- require("dap-lldb").setup()
+-- local dap, dapui = require("dap"), require("dapui")
+--
+-- dap.listeners.after.event_initialized["dapui_config"] = function()
+-- 	dapui.open()
+-- end
+-- dap.listeners.before.event_terminated["dapui_config"] = function()
+-- 	dapui.close()
+-- end
+-- dap.listeners.before.event_exited["dapui_config"] = function()
+-- 	dapui.close()
+-- end
+--
+-- vim.keymap.set({ 'n' }, '<Leader>d', ':DapNew<CR>')
+-- vim.keymap.set({ 'n', 'i' }, '<C-b>', ':DapToggleBreakpoint<CR>')
+-- require "marks".setup {
+-- 	builtin_marks = { "<", ">", "^" },
+-- }
+
+vim.api.nvim_create_autocmd('FileType', {
+	pattern = { 'svelte', 'markdown', 'lua', 'rust', 'typst', 'typescript', 'javascript', 'c', 'cpp', 'glsl', 'zig', 'python', "typescriptreact", "react", },
+	callback = function() vim.treesitter.start() end,
+})
+
+
+require("image").setup({
+	backend = "kitty",
+	processor = "magick_cli",
+	tmux_show_only_in_active_window = true,
+})
+
+-- Workaround for image.nvim leaving images on screen after switching tmux
+-- windows / nvim tabs (upstream 3rd/image.nvim#233, #365 -- both still open).
+-- The built-in tmux_show_only_in_active_window path compares tmux window ids
+-- and often misses; clear unconditionally instead and let it re-render.
+local image_group = vim.api.nvim_create_augroup("image_force_clear", { clear = true })
+local images_to_restore = {}
+
+vim.api.nvim_create_autocmd({ "FocusLost", "TabLeave" }, {
+	group = image_group,
+	callback = function()
+		pcall(function()
+			images_to_restore = {}
+			for _, img in ipairs(require("image").get_images()) do
+				if img.is_rendered then
+					img:clear(true) -- shallow, so it can be re-rendered
+					table.insert(images_to_restore, img)
+				end
+			end
+		end)
+	end,
+})
+
+vim.api.nvim_create_autocmd({ "FocusGained", "TabEnter" }, {
+	group = image_group,
+	callback = function()
+		pcall(function()
+			for _, img in ipairs(images_to_restore) do
+				img:render()
+			end
+			images_to_restore = {}
+		end)
+	end,
+})
+
+require("img-clip").setup({
+	default = {
+		dir_path = "",
+		relative_to_current_file = true,
+		prompt_for_file_name = false,
+	},
+})
+
+require "mason".setup()
+require "cord".setup({
+	editor = {
+		tooltip = "i use vim btw",
+	},
+	idle = {
+		enabled = true,
+		timeout = 300000,
+		unidle_on_focus = true,
+		smart_idle = true,
+	},
+	extensions = {
+		tmux = {
+			interval = 20000,
+			focus_events = true,
+			on_attach = "show",
+			on_detach = "idle",
+		},
+	},
+})
+
+vim.g.firenvim_config = {
+	localSettings = {
+		[".*"] = {
+			takeover = "never",
+			priority = 0,
+		},
+	},
+}
+
+if vim.g.started_by_firenvim then
+	vim.o.laststatus = 0
+	vim.o.showtabline = 0
+end
+
+local telescope = require("telescope")
+-- local default_color = "everforest"
+telescope.setup({
+	defaults = {
+		preview = { treesitter = true },
+		-- color_devicons = true,
+		sorting_strategy = "ascending",
+		borderchars = {
+			"", -- top
+			"", -- right
+			"", -- bottom
+			"", -- left
+			"", -- top-left
+			"", -- top-right
+			"", -- bottom-right
+			"", -- bottom-left
+		},
+		path_displays = { "smart" },
+		layout_config = {
+			height = 100,
+			width = 400,
+			prompt_position = "top",
+			preview_cutoff = 40,
+		}
+	}
+})
+telescope.load_extension("ui-select")
+
+require("mini.pick").setup({})
+require("mini.extra").setup()
+
+local miniclue = require("mini.clue")
+miniclue.setup({
+	triggers = {
+		{ mode = "n", keys = "<Leader>" },
+		{ mode = "x", keys = "<Leader>" },
+		{ mode = "n", keys = "g" },
+		{ mode = "x", keys = "g" },
+		{ mode = "n", keys = "z" },
+		{ mode = "x", keys = "z" },
+		{ mode = "n", keys = "'" },
+		{ mode = "n", keys = "`" },
+		{ mode = "x", keys = "'" },
+		{ mode = "x", keys = "`" },
+		{ mode = "n", keys = '"' },
+		{ mode = "x", keys = '"' },
+		{ mode = "i", keys = "<C-r>" },
+		{ mode = "c", keys = "<C-r>" },
+		{ mode = "n", keys = "<C-w>" },
+	},
+	clues = {
+		miniclue.gen_clues.builtin_completion(),
+		miniclue.gen_clues.g(),
+		miniclue.gen_clues.marks(),
+		miniclue.gen_clues.registers(),
+		miniclue.gen_clues.windows(),
+		miniclue.gen_clues.z(),
+	},
+	window = {
+		delay = 300,
+		config = { border = "rounded" },
+	},
+})
+
+require("actions-preview").setup {
+	backend = { "telescope" },
+	extensions = { "env" },
+	telescope = vim.tbl_extend(
+		"force",
+		require("telescope.themes").get_dropdown(), {}
+	)
+}
+
+
+
+
+vim.api.nvim_create_autocmd('LspAttach', {
+	group = vim.api.nvim_create_augroup('my.lsp', {}),
+	callback = function(args)
+		local client = assert(vim.lsp.get_client_by_id(args.data.client_id))
+		vim.keymap.set('n', 'gd', vim.lsp.buf.definition, { buffer = args.buf, desc = "Go to definition" })
+		if client:supports_method('textDocument/completion') then
+			-- Optional: trigger autocompletion on EVERY keypress. May be slow!
+			local chars = {}; for i = 32, 126 do table.insert(chars, string.char(i)) end
+			client.server_capabilities.completionProvider.triggerCharacters = chars
+			vim.lsp.completion.enable(true, client.id, args.buf, { autotrigger = true })
+		end
+	end,
+})
+
+vim.cmd [[set completeopt+=menuone,noselect,popup]]
+
+vim.lsp.config('lua_ls', {
+	on_init = function(client)
+		local path = client.workspace_folders and client.workspace_folders[1].name
+		if path and path ~= vim.fn.stdpath('config')
+		    and (vim.uv.fs_stat(path .. '/.luarc.json') or vim.uv.fs_stat(path .. '/.luarc.jsonc')) then
+			return
+		end
+
+		client.config.settings.Lua = vim.tbl_deep_extend('force', client.config.settings.Lua, {
+			runtime = {
+				version = 'LuaJIT',
+				path = {
+					'lua/?.lua',
+					'lua/?/init.lua',
+				},
+			},
+			workspace = {
+				checkThirdParty = false,
+				library = {
+					vim.env.VIMRUNTIME,
+					vim.api.nvim_get_runtime_file("lua/lspconfig", false)[1],
+				},
+			},
+		})
+	end,
+	settings = {
+		Lua = {},
+	},
+})
+
+vim.lsp.enable({
+	"lua_ls", "cssls",
+	"rust_analyzer", "clangd", "ruff",
+	"glsl_analyzer",
+	"intelephense", "tailwindcss", "ts_ls",
+	"emmet_language_server", "emmet_ls", "solargraph", "zls", "pyright"
+})
+
+require("oil").setup({
+	lsp_file_methods = {
+		enabled = true,
+		timeout_ms = 1000,
+		autosave_changes = true,
+	},
+	columns = {
+		"icon",
+	},
+	view_options = {
+		show_hidden = true,
+	},
+	float = {
+		max_width = 0.3,
+		max_height = 0.6,
+		border = "rounded",
+	},
+})
+
+vim.o.background = "dark"
+vim.g.everforest_background = "medium"
+vim.g.everforest_transparent_background = 2
+vim.g.everforest_better_performance = 1
+vim.g.everforest_enable_italic = 1
+-- vim.cmd.colorscheme(default_color)
+require("luasnip").setup({ enable_autosnippets = true })
+require("luasnip.loaders.from_lua").load({ paths = "~/.config/nvim/snippets/" })
+
+-- ~/.config/nvim/init.lua
+
+local function pack_clean()
+	local active_plugins = {}
+	local unused_plugins = {}
+
+	for _, plugin in ipairs(vim.pack.get()) do
+		active_plugins[plugin.spec.name] = plugin.active
+	end
+
+	for _, plugin in ipairs(vim.pack.get()) do
+		if not active_plugins[plugin.spec.name] then
+			table.insert(unused_plugins, plugin.spec.name)
+		end
+	end
+
+	if #unused_plugins == 0 then
+		print("No unused plugins.")
+		return
+	end
+
+	local choice = vim.fn.confirm("Remove unused plugins?", "&Yes\n&No", 2)
+	if choice == 1 then
+		vim.pack.del(unused_plugins)
+	end
+end
+
+vim.keymap.set("n", "<leader>pc", pack_clean)
+local colors = {}
+local ls = require("luasnip")
+local builtin = require("telescope.builtin")
+local map = vim.keymap.set
+local current = 1
+
+vim.g.mapleader = " "
+
+local function open_current_html()
+	local path = vim.api.nvim_buf_get_name(0)
+	if path == "" then
+		vim.notify("Preview requires a saved HTML file", vim.log.levels.ERROR)
+		return
+	end
+
+	vim.cmd.update()
+
+	local result = vim.system({ "open", path }, { text = true }):wait()
+	if result.code ~= 0 then
+		local output = result.stderr ~= "" and result.stderr or result.stdout
+		if output == "" then
+			output = "Failed to open " .. path
+		end
+		vim.notify(output, vim.log.levels.ERROR)
+	end
+end
+
+local function preview_current_file()
+	local filetype = vim.bo.filetype
+	if filetype == "typst" then
+		vim.cmd.TypstPreview()
+	elseif filetype == "html" then
+		open_current_html()
+	else
+		vim.notify("No preview action configured for filetype: " .. filetype, vim.log.levels.WARN)
+	end
+end
+
+map({ "n", "x" }, "<leader>y", '"+y')
+-- map({ "n", "x" }, "<leader>d", '"+d')
+map({ "i", "s" }, "<C-e>", function() ls.expand_or_jump(1) end, { silent = true })
+map({ "i", "s" }, "<C-J>", function() ls.jump(1) end, { silent = true })
+map({ "i", "s" }, "<C-K>", function() ls.jump(-1) end, { silent = true })
+map({ "n", "t" }, "<Leader>t", "<Cmd>split<CR> <Cmd>term<CR>i")
+map({ "n", "t" }, "<Leader>x", "<Cmd>tabclose<CR>")
+map("n", "<C-c>", "<Cmd>qa!<CR>", { desc = "Quit Neovim" })
+
+vim.cmd([[
+	nnoremap g= g+| " g=g=g= is less awkward than g+g+g+
+	nnoremap gK @='ddkPJ'<cr>| " join lines but reversed. `@=` so [count] works
+	xnoremap gK <esc><cmd>keeppatterns '<,'>-global/$/normal! ddpkJ<cr>
+	noremap! <c-r><c-d> <c-r>=strftime('%F')<cr>
+	noremap! <c-r><c-t> <c-r>=strftime('%T')<cr>
+	noremap! <c-r><c-f> <c-r>=expand('%:t')<cr>
+	noremap! <c-r><c-p> <c-r>=expand('%:p')<cr>
+	xnoremap <expr> . "<esc><cmd>'<,'>normal! ".v:count1.'.<cr>'
+]])
+
+
+for i = 1, 8 do
+	map({ "n", "t" }, "<Leader>" .. i, "<Cmd>tabnext " .. i .. "<CR>")
+end
+
+local opts = { noremap = true, silent = true }
+vim.keymap.set("n", "yag", ":%y<CR>", opts)
+vim.keymap.set("n", "vag", "ggVG", opts)
+vim.keymap.set("n", "n", "nzzzv")
+vim.keymap.set("n", "N", "Nzzzv")
+vim.keymap.set("v", "<", "<gv", opts)
+vim.keymap.set("v", ">", ">gv", opts)
+vim.keymap.set("n", "<ESC>", ":nohlsearch<CR>", opts) map("n", "gl", "$", { desc = "Jump: End of line" })
+
+map({ "n", "v", "x" }, "<CR>", ":", { desc = "Self explanatory" })
+
+map({ "n", "v", "x" }, "<leader>r", ":edit!<CR>", { desc = "Reload current file" })
+map({ "n", "v", "x" }, "<leader>v", "<Cmd>edit $MYVIMRC<CR>", { desc = "Edit " .. vim.fn.expand("$MYVIMRC") })
+-- map({ "n", "v", "x" }, "<leader>z", "<Cmd>e ~/.config/zsh/.zshrc<CR>", { desc = "Edit .zshrc" })
+map({ "n", "v", "x" }, "<leader>n", ":norm ", { desc = "ENTER NORM COMMAND." })
+map({ "n", "v", "x" }, "<leader>o", "<Cmd>source %<CR>", { desc = "Source " .. vim.fn.expand("$MYVIMRC") })
+map({ "n", "v", "x" }, "<leader>O", "<Cmd>restart<CR>", { desc = "Restart vim." })
+map({ "n", "v", "x" }, "<C-s>", [[:s/\V]], { desc = "Enter substitue mode in selection" })
+map({ "n", "v", "x" }, "<leader>i", [[<Cmd>tabedit .gitignore<CR>]], { desc = "Enter substitue mode in selection" })
+map({ "n", "v", "x" }, "<leader>lf", vim.lsp.buf.format, { desc = "Format current buffer" })
+map({ "n", "v", "x" }, "<leader>lr", vim.lsp.buf.rename)
+map({ "v", "x", "n" }, "<C-y>", '"+y', { desc = "System clipboard yank." })
+-- map({ "n" }, "<leader>p", preview_current_file, { desc = "Preview current file" })
+map({ "n" }, "<leader>f", function() MiniPick.builtin.files() end, { desc = "MiniPick files" })
+map({ "n", "v", "x" }, "<leader>P", "<Cmd>PasteImage<CR>", { desc = "Paste image from system clipboard" })
+
+function git_files() MiniExtra.pickers.git_files() end
+
+map({ "n" }, "<leader>g", function() MiniPick.builtin.grep_live() end)
+map({ "n" }, "<leader>pg", git_files)
+map({ "n" }, "<leader>pb", function() MiniPick.builtin.buffers() end, { desc = "MiniPick buffers" })
+map({ "n" }, "<leader>pi", function() MiniPick.builtin.grep({ pattern = vim.fn.expand("<cword>"), method = "plain" }) end)
+map({ "n" }, "<leader>po", function() MiniExtra.pickers.oldfiles() end, { desc = "MiniPick oldfiles" })
+map({ "n" }, "<leader>ph", function() MiniPick.builtin.help() end)
+map({ "n" }, "<leader>pm", function() MiniExtra.pickers.manpages() end)
+map({ "n" }, "<leader>p", function() MiniExtra.pickers.git_commits() end)
+-- map({ "n" }, "<leader>pr", builtin.lsp_references)
+map({ "n" }, "<leader>pd", function() MiniExtra.pickers.diagnostic() end)
+-- map({ "n" }, "<leader>pi", builtin.lsp_implementations)
+-- map({ "n" }, "<leader>pT", builtin.lsp_type_definitions)
+map({ "n" }, "<leader>ps", function() MiniExtra.pickers.buf_lines({ scope = "current" }) end)
+map({ "n" }, "<leader>pt", builtin.builtin)
+-- map({ "n" }, "<leader>pc", builtin.git_bcommits)
+map({ "n" }, "<leader>pk", function() MiniExtra.pickers.keymaps() end)
+map({ "n" }, "<leader>pe", "<cmd>Telescope env<cr>")
+map({ "n" }, "<leader>pa", require("actions-preview").code_actions)
+map({ "n" }, "<M-n>", "<cmd>resize +2<CR>")
+map({ "n" }, "<M-e>", "<cmd>resize -2<CR>")
+map({ "n" }, "<M-i>", "<cmd>vertical resize +5<CR>")
+map({ "n" }, "<M-m>", "<cmd>vertical resize -5<CR>")
+map({ "n" }, "<leader>c", "1z=")
+map({ "n" }, "<C-q>", ":copen<CR>", { silent = true })
+
+map({ "n" }, "<leader>w", "<Cmd>:w<CR>", { desc = "Write the current buffer." })
+map({ "n" }, "<leader>q", "<Cmd>:quit<CR>", { desc = "Quit the current buffer." })
+map({ "n" }, "<leader>Q", "<Cmd>:wqa<CR>", { desc = "Quit all buffers and write." })
+-- map({ "n" }, "<C-f>", "<Cmd>Open .<CR>", { desc = "Open current directory in Finder." })
+map({ "n" }, "<leader>s", ":edit #<CR>", { desc = "Switch to the alternate buffer" })
+-- map({ "t" }, "<Esc>", "<C-\\><C-n>", { desc = "Make terminal mode appear normal" })
+
+
+vim.keymap.set("n", "<C-d>", "<C-d>zz")
+vim.keymap.set("n", "<C-u>", "<C-u>zz")
+vim.keymap.set("n", "n", "nzzzv")
+vim.keymap.set("n", "N", "Nzzzv")
+
+-- vim.api.nvim_create_autocmd("BufWinEnter", {
+-- 	pattern = "*.jsx,*.tsx",
+-- 	group = vim.api.nvim_create_augroup("TS", { clear = true }),
+-- 	callback = function()
+-- 		vim.cmd([[set filetype=typescriptreact]])
+-- 	end
+-- })
+-- vim.cmd('colorscheme ' .. default_color)
+
+map({ "n" }, "-", "<cmd>Oil<CR>")
+
+vim.cmd('colorscheme vim')
+vim.cmd('highlight Visual NONE')
+vim.cmd('highlight Visual cterm=reverse gui=reverse')
